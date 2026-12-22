@@ -51,7 +51,7 @@ def test_stability_section_agrees():
 
 # --- individual rows, restated -----------------------------------------
 def test_rosenbrock_gradient_at_the_standard_start():
-    """(-215.6, -88.0) at (-1.2, 1), hand-derived; f = 24.2 there."""
+    """(-215.6, -88.0) at (-1.2, 1), closed form; f = 24.2 there."""
     gx, gy = _grad(rosenbrock, -1.2, 1.0)
     assert abs(float(gx) - (-215.6)) < 1e-12
     assert abs(float(gy) - (-88.0)) < 1e-12
@@ -116,7 +116,7 @@ def test_central_difference_floor_is_near_eps_two_thirds():
 
     docs/validation.md justifies tol=1e-6 by claiming the central-difference
     floor sits near eps_mach^(2/3) ~ 4e-11. This measures it on x tanh x,
-    whose derivative is written out by hand, and takes the median across the
+    whose derivative is written out in closed form, and takes the median across the
     trough because round-off makes the bottom of the U a sawtooth.
     """
     def f(x):

@@ -2,7 +2,7 @@
 
 A test suite proves that a library agrees with itself. This page is the
 other thing: every claim below is checked against arithmetic that was done
-somewhere else — a derivative worked out on paper, a published result, or
+somewhere else — a closed-form derivative, a published result, or
 an estimator that shares no code with the engine.
 
 Everything here is produced by
@@ -18,7 +18,7 @@ true turns the build red instead of quietly becoming wrong.
 
 Two conventions used throughout:
 
-- **"hand-derived"** means the reference is a closed form written out in
+- **"closed form"** means the reference is a derivative written out in
   the script as plain NumPy, cited to a source where one exists and to
   nothing where the derivative is a first-year exercise. Where I could not
   confirm a published value to the digit, the reference is the analytic
@@ -56,20 +56,20 @@ relative error over the whole array beside it.
 
 | claim | our value | reference value | relative error | source |
 | --- | --- | --- | --- | --- |
-| `d(-x) = -1` | `max\|g\| = 1.539301` | `1.539301` | `0.00e+00` | hand-derived |
-| `d(e^x) = e^x` | `3.282747` | `3.282747` | `0.00e+00` | hand-derived |
-| `d(ln x) = 1/x` | `1.403827` | `1.403827` | `0.00e+00` | hand-derived |
-| `d(x^1.5) = 1.5 x^0.5` | `3.124887` | `3.124887` | `0.00e+00` | hand-derived |
-| `d(max(0,x)) = 1[x>0]` | `1.539301` | `1.539301` | `0.00e+00` | hand-derived (see §7 for `x = 0`) |
-| `d(sigmoid) = s(1-s)` | `0.341452` | `0.341452` | `0.00e+00` | hand-derived |
-| `d(tanh) = 1 - tanh^2` | `0.978798` | `0.978798` | `0.00e+00` | hand-derived |
-| `d(sum x) = 1` | `1.000000` | `1.000000` | `0.00e+00` | hand-derived |
-| `d(mean x) = 1/N` | `0.083333` | `0.083333` | `0.00e+00` | hand-derived |
-| `d(x+y)`, `d(x-y)` | `1.539301` | `1.539301` | `0.00e+00` | hand-derived |
-| `d(x*y)/dx = y` | `3.334403` | `3.334403` | `0.00e+00` | hand-derived |
-| `d(x/y)/dx = 1/y` | `0.710607` | `0.710607` | `0.00e+00` | hand-derived |
+| `d(-x) = -1` | `max\|g\| = 1.539301` | `1.539301` | `0.00e+00` | closed form |
+| `d(e^x) = e^x` | `3.282747` | `3.282747` | `0.00e+00` | closed form |
+| `d(ln x) = 1/x` | `1.403827` | `1.403827` | `0.00e+00` | closed form |
+| `d(x^1.5) = 1.5 x^0.5` | `3.124887` | `3.124887` | `0.00e+00` | closed form |
+| `d(max(0,x)) = 1[x>0]` | `1.539301` | `1.539301` | `0.00e+00` | closed form (see §7 for `x = 0`) |
+| `d(sigmoid) = s(1-s)` | `0.341452` | `0.341452` | `0.00e+00` | closed form |
+| `d(tanh) = 1 - tanh^2` | `0.978798` | `0.978798` | `0.00e+00` | closed form |
+| `d(sum x) = 1` | `1.000000` | `1.000000` | `0.00e+00` | closed form |
+| `d(mean x) = 1/N` | `0.083333` | `0.083333` | `0.00e+00` | closed form |
+| `d(x+y)`, `d(x-y)` | `1.539301` | `1.539301` | `0.00e+00` | closed form |
+| `d(x*y)/dx = y` | `3.334403` | `3.334403` | `0.00e+00` | closed form |
+| `d(x/y)/dx = 1/y` | `0.710607` | `0.710607` | `0.00e+00` | closed form |
 | matmul: $\bar A = \bar C B^\top$, $\bar B = A^\top \bar C$ | `max\|dA\| = 2.527456` | `2.527456` | `0.00e+00` | Giles (2008) |
-| `d(mse)/dp = 2(p-t)/N` | `0.508573` | `0.508573` | `1.11e-16` | hand-derived |
+| `d(mse)/dp = 2(p-t)/N` | `0.508573` | `0.508573` | `1.11e-16` | closed form |
 | `d(softmax-CE)/dz = (p - onehot)/N` | `0.188248` | `0.188248` | `0.00e+00` | Bishop (2006), §4.3.4 |
 
 Fifteen lines above; the script reports sixteen rows, because it checks
@@ -79,7 +79,7 @@ Fifteen lines above; the script reports sixteen rows, because it checks
 
 | claim | our value | reference value | relative error | source |
 | --- | --- | --- | --- | --- |
-| Rosenbrock $\nabla f$ at the standard start $(-1.2, 1)$ | `(-215.6000000000, -88.0000000000)` | `(-215.6, -88.0)` | `1.61e-16` | Rosenbrock (1960) for the function and the start point; gradient hand-derived |
+| Rosenbrock $\nabla f$ at the standard start $(-1.2, 1)$ | `(-215.6000000000, -88.0000000000)` | `(-215.6, -88.0)` | `1.61e-16` | Rosenbrock (1960) for the function and the start point; gradient in closed form |
 | Rosenbrock $f(-1.2, 1)$ | `24.2000000000` | `24.2` | `1.47e-16` | as above |
 | Rosenbrock $\nabla f$ at the minimum $(1, 1)$ | `(0.0e+00, 0.0e+00)` | `(0, 0)` | `0.00e+00` | exactly zero, not approximately |
 | logistic NLL gradient $= X^\top(\sigma(Xw) - t)/N$ | `max\|g\| = 0.316178782` | `0.316178782` | `2.78e-17` | Bishop (2006), §4.3.2 |

@@ -214,7 +214,7 @@ engine can ship.
 ## Checked against sources outside this repo
 
 A test suite only proves a library agrees with itself. `examples/validate.py`
-compares it against three outside references: derivatives worked out on paper,
+compares it against three outside references: closed-form derivatives,
 published results for canonical functions, and a finite-difference estimator
 that shares no code with the engine.
 
@@ -224,7 +224,7 @@ PYTHONPATH=. python3 examples/validate.py   # exits non-zero if any row fails
 
 | section | what it checks | result |
 | --- | --- | --- |
-| 1 | closed-form derivative of every op, written out by hand | 16 rows, worst relative error `1.11e-16` |
+| 1 | closed-form derivative of every op, written out explicitly | 16 rows, worst relative error `1.11e-16` |
 | 2 | canonical functions: Rosenbrock, logistic NLL, Euler's theorem, He's variance, Adam's first step | 16 rows, worst `2.09e-04` (a sample variance — see the doc) |
 | 3 | central differences, every op crossed with every shape regime | 66 (op, shape) pairs at `tol=1e-6`, 0 failed |
 | 4 | naive vs max-shifted, at the shift where the naive form stops returning a number | 14 rows |
@@ -308,7 +308,7 @@ PYTHONPATH=. python3 examples/xor.py            # the smallest non-linear proble
 PYTHONPATH=. python3 examples/fit_sine.py       # regression, two hidden layers
 PYTHONPATH=. python3 examples/spiral.py         # two spirals, with a held-out set
 PYTHONPATH=. python3 examples/validate.py       # the ledger behind docs/validation.md
-PYTHONPATH=. python3 examples/transformer_block.py  # autodiff as a check on hand-written backprop
+PYTHONPATH=. python3 examples/transformer_block.py  # autodiff as a check on explicit backprop
 PYTHONPATH=. python3 examples/make_figures.py   # regenerates docs/*.png (needs the plot extra)
 ```
 
@@ -365,16 +365,16 @@ to epoch 1499.
 
 `transformer_block.py` — one transformer feed-forward sublayer (LayerNorm →
 projection → GELU → projection → residual → unembedding → cross-entropy),
-built twice on the same parameters: once with a hand-derived NumPy backward
+built twice on the same parameters: once with an explicit NumPy backward
 pass, once as tinydiff expressions. Every gradient is compared. The real
 output prints nine rows every time — `gamma beta W1 b1 W2 b2 Wu bu X`; the
 blocks below are trimmed to three of them, and then to the single row each
 injected bug moves. `...` marks where rows were cut.
 
 ```
-forward loss   hand-written 3.828826741946   tinydiff 3.828826741946   gap 0.0e+00
+forward loss   explicit 3.828826741946   tinydiff 3.828826741946   gap 0.0e+00
 
-correct hand-derived backward pass
+correct explicit backward pass
   parameter  max rel gap       cosine
   gamma        1.72e-16   1.00000000
   ...
@@ -446,9 +446,9 @@ These bound what you can build on this:
 
 `transformer-from-scratch` is a decoder-only GPT written with no autodiff at
 all: embeddings, causal attention, LayerNorm, GELU and cross-entropy, each
-with a backward pass derived on paper and written out as NumPy. It is this
-engine, reimplemented by hand and specialised to one architecture. That works
-until a hand-derived VJP is wrong, so `examples/transformer_block.py` above
+with a backward pass written out explicitly as NumPy. It is this
+engine, reimplemented without a tape and specialised to one architecture. That works
+until an explicit VJP is wrong, so `examples/transformer_block.py` above
 expresses one of its sublayers both ways and diffs the gradients. `rl-gym` is
 the other consumer of the same mathematics — REINFORCE and A2C are a policy
 gradient and nothing else.

@@ -1,7 +1,7 @@
-"""The oracle a hand-written backward pass gets checked against.
+"""The oracle an explicit backward pass gets checked against.
 
 A transformer written from scratch does not use an autodiff engine — it
-derives every backward pass on paper and writes it out as NumPy. That is
+writes every backward pass out as explicit NumPy. That is
 the point of the exercise, and it is also where the bugs live: the
 LayerNorm gradient has three terms that are easy to reduce to one, the
 GELU derivative is a product rule inside a chain rule, and a bias
@@ -9,7 +9,7 @@ gradient has to be summed over the token axis that broadcasting silently
 created on the way forward.
 
 This script builds one transformer feed-forward sublayer twice — once as
-hand-derived NumPy, once as tinydiff expressions — on the same parameters
+explicit NumPy, once as tinydiff expressions — on the same parameters
 and the same inputs, and compares every gradient. Then it does the same
 with two bugs of the kind that actually get shipped, to show what the
 comparison is worth: both buggy gradients still point downhill, so a loss
@@ -34,7 +34,7 @@ GELU_A = 0.044715
 
 
 # ======================================================================
-# The block, written out by hand: forward and backward, plain NumPy
+# The block, written out explicitly: forward and backward, plain NumPy
 # ======================================================================
 def gelu(x):
     """GELU, tanh approximation (Hendrycks & Gimpel 2016, eq. 2)."""
@@ -77,7 +77,7 @@ def forward_numpy(params, X, targets):
 
 
 def backward_numpy(params, X, targets, cache, *, bug=None):
-    """The hand-derived gradients. `bug` injects a plausible mistake."""
+    """The explicit gradients. `bug` injects a plausible mistake."""
     gamma, beta, W1, b1, W2, b2, Wu, bu = params
     xhat, inv, ln, a, g, h, probs = cache
     T, d = X.shape
@@ -213,10 +213,10 @@ def main() -> None:
     print()
 
     loss_np, loss_td, rows, ctx = run()
-    print(f"forward loss   hand-written {loss_np:.12f}   tinydiff {loss_td:.12f}   "
+    print(f"forward loss   explicit {loss_np:.12f}   tinydiff {loss_td:.12f}   "
           f"gap {abs(loss_np - loss_td):.1e}")
     print()
-    print("correct hand-derived backward pass")
+    print("correct explicit backward pass")
     print(f"  {'parameter':<8} {'max rel gap':>12}   {'cosine':>10}")
     worst = 0.0
     for name, err, cos in rows:

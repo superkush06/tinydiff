@@ -109,7 +109,7 @@
   convexity of the logistic NLL as a monotone gradient, the descent
   property, Adam's scale-free first step, and MSE's zero.
 - `examples/transformer_block.py` — one transformer feed-forward sublayer
-  built twice, once as hand-derived NumPy and once as tinydiff, with every
+  built twice, once as explicit NumPy and once as tinydiff, with every
   gradient compared; then the same comparison with two injected bugs that a
   loss curve does not notice.
 - `docs/validation.png` — naive versus max-shifted log-sum-exp and

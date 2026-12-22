@@ -1,8 +1,8 @@
 """Check tinydiff against things that are not tinydiff.
 
 A test suite proves a library agrees with itself. This script proves it
-agrees with arithmetic done elsewhere: closed-form derivatives worked out
-by hand, published results for canonical functions, and a central-difference
+agrees with arithmetic done elsewhere: closed-form derivatives,
+published results for canonical functions, and a central-difference
 estimator that shares no code with the engine. Everything printed here is
 computed on the spot; nothing is quoted from a previous run.
 
@@ -91,7 +91,7 @@ def _grad(fn, *arrays):
 # 1. Closed forms, op by op
 # ======================================================================
 def closed_forms() -> bool:
-    """Every public op against its derivative written out by hand.
+    """Every public op against its derivative written out in closed form.
 
     Each entry is (name, f built from tinydiff ops, dL/dx as plain numpy).
     The scalar reduction is a weighted sum with a fixed random weight
@@ -189,7 +189,7 @@ def canonical() -> bool:
     rng = np.random.default_rng(4)
 
     # Rosenbrock at the standard starting point (-1.2, 1). Differentiating
-    # by hand: df/dx = -2(1-x) - 400x(y-x^2), df/dy = 200(y-x^2).
+    # in closed form: df/dx = -2(1-x) - 400x(y-x^2), df/dy = 200(y-x^2).
     # At (-1.2, 1): y - x^2 = -0.44, so df/dx = -4.4 - 211.2 = -215.6 and
     # df/dy = -88. f itself is 24.2.
     gx, gy = _grad(rosenbrock, -1.2, 1.0)
